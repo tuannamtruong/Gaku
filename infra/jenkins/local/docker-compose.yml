@@ -22,7 +22,10 @@ services:
     group_add:
       - "1001"
 
-    secrets: [GITHUB_TOKEN, DOCKERHUB_TOKEN, kubeconfig]
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+
+    secrets: [JENKINS_ADMIN_PASSWORD, GITHUB_TOKEN, DOCKERHUB_TOKEN, kubeconfig]
 
   smee:
     image: node:lts-alpine
@@ -38,6 +41,8 @@ services:
 
 # Files in /run/secrets/, which jenkins.yaml reads as ${NAME}.
 secrets:
+  JENKINS_ADMIN_PASSWORD:
+    environment: JENKINS_ADMIN_PASSWORD
   GITHUB_TOKEN:
     environment: GITHUB_TOKEN
   DOCKERHUB_TOKEN:

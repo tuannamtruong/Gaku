@@ -55,10 +55,6 @@ jenkins_plugins_update:
 jenkins_plugins_rollback:
 	@sh $(JENKINS_PLUGINS_SCRIPT) rollback local
 
-# Prints the setup wizard's unlock password.
-jenkins_password:
-	@docker exec gaku-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
-
 # Creates the multibranch job from local/job-config.xml. 
 # Run after the setup wizard.
 jenkins_job:
