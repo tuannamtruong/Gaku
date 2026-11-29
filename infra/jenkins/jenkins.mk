@@ -55,12 +55,6 @@ jenkins_plugins_update:
 jenkins_plugins_rollback:
 	@sh $(JENKINS_PLUGINS_SCRIPT) rollback local
 
-# Creates the multibranch job from local/job-config.xml. 
-# Run after the setup wizard.
-jenkins_job:
-	@$(JENKINS_CREATE_JOB); \
-	create_job http://localhost:8090 $(JENKINS_JOB) $(JENKINS_FOLDER)/job-config.xml
-
 # -------------------------------------------------------------------------------------------------
 # AWS Jenkins (EC2 controller in staging)
 # -------------------------------------------------------------------------------------------------

@@ -56,3 +56,27 @@ credentials:
 unclassified:
   location:
     url: http://localhost:8090/
+jobs:
+  - script: |
+      multibranchPipelineJob('gaku') {
+        branchSources {
+          branchSource {
+            source {
+              github {
+                id('gaku-github')
+                repoOwner('tuannamtruong')
+                repository('Gaku')
+                repositoryUrl('https://github.com/tuannamtruong/Gaku')
+                configuredByUrl(false)
+                credentialsId('github')
+                traits {
+                  gitHubBranchDiscovery { strategyId(1) }
+                  gitHubPullRequestDiscovery { strategyId(1) }
+                }
+              }
+            }
+          }
+        }
+        orphanedItemStrategy { discardOldItems() }
+        factory { workflowBranchProjectFactory { scriptPath('infra/jenkins/local/Jenkinsfile') } }
+      }
