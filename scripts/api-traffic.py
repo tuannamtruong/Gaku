@@ -4,13 +4,16 @@
 What it sends:
 - Normal requests: a weighted random mix of /api/health, the trail list, trail by id (real ids taken from /api/trails at startup), nearby search (PostGIS) and text search.
 - Errors on purpose: a random id (404), nearby search with no query parameters (400) and a route that doesn't exist (404). These give your status-code panels something besides 200s.
-- Output: a count of responses by status code every 5 seconds, and a total when it stops.
+- Load profile: steady sends --rps all the time; waves repeats a 10-minute cycle of ramp, hold, spike, hold and quiet, so graphs have a shape. See PROFILES.
+- Output: every 5 seconds the phase, the target rate, the rate actually sent and the count of responses by status code; a total when it stops.
 
 Skips /api/map/*: those call Nominatim and Overpass, which rate-limit.
 
 Usage:
   scripts/api-traffic.py                          # http://localhost:8080, 5 req/s until Ctrl+C
   scripts/api-traffic.py http://gaku.local --rps 20 --duration 300
+  scripts/api-traffic.py http://localhost:8082 --profile waves   # minikube API port-forward, see docs/monitoring.md §5
+  python3 -B -m doctest scripts/api-traffic.py    # check phase_at
 """
 import argparse
 import json
@@ -21,8 +24,40 @@ import urllib.error
 import urllib.request
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 TERMS = ["alp", "lake", "peak", "ridge", "valley", "tour", "xyz"]
+
+# Phases as (name, seconds, factor at start, factor at end); the factor multiplies --rps.
+PROFILES = {
+    "steady": [("steady", 60, 1, 1)],
+    "waves": [
+        ("ramp", 120, 0, 1),
+        ("hold", 180, 1, 1),
+        ("spike", 60, 4, 4),
+        ("hold", 120, 1, 1),
+        ("quiet", 120, 0, 0),
+    ],
+}
+
+
+def phase_at(profile, t):
+    """Phase name and rate factor t seconds into the run; the profile repeats.
+
+    >>> phase_at(PROFILES["waves"], 60)
+    ('ramp', 0.5)
+    >>> phase_at(PROFILES["waves"], 330)
+    ('spike', 4.0)
+    >>> phase_at(PROFILES["waves"], 599)
+    ('quiet', 0.0)
+    >>> phase_at(PROFILES["waves"], 600 + 60)
+    ('ramp', 0.5)
+    """
+    t %= sum(p[1] for p in profile)
+    for name, seconds, start, end in profile:
+        if t < seconds:
+            return name, start + (end - start) * t / seconds
+        t -= seconds
 
 
 def get(url):
@@ -52,46 +87,56 @@ def pick(ids):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("base", nargs="?", default="http://localhost:8080")
-    p.add_argument("--rps", type=float, default=5)
-    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--rps", type=float, default=5, help="rate at factor 1 of the profile")
+    p.add_argument("--profile", choices=PROFILES, default="steady")
+    p.add_argument("--workers", type=int, default=8, help="most requests in flight at once")
     p.add_argument("--duration", type=float, default=0, help="seconds, 0 = until Ctrl+C")
     a = p.parse_args()
     base = a.base.rstrip("/")
+    profile = PROFILES[a.profile]
 
     status, body = get(f"{base}/api/trails")
     if status != 200:
         raise SystemExit(f"GET {base}/api/trails -> {status}")
     ids = [t["id"] for t in json.loads(body)]
-    print(f"{len(ids)} trails, {a.rps} req/s over {a.workers} workers against {base}")
+    phases = ", ".join(f"{n} {s}s" for n, s, _, _ in profile)
+    print(f"{len(ids)} trails, {a.rps} req/s, profile {a.profile} ({phases}), {a.workers} workers against {base}")
 
-    stop = threading.Event()
     counts, lock = Counter(), threading.Lock()
-    interval = a.workers / a.rps
+    pool, free = ThreadPoolExecutor(a.workers), threading.Semaphore(a.workers)
 
-    def worker():
-        while not stop.is_set():
-            start = time.monotonic()
+    def send():
+        try:
             status, _ = get(base + pick(ids))
             with lock:
                 counts[status] += 1
-            stop.wait(max(0, interval - (time.monotonic() - start)))
+        finally:
+            free.release()
 
-    threads = [threading.Thread(target=worker, daemon=True) for _ in range(a.workers)]
-    for t in threads:
-        t.start()
-
-    deadline = time.monotonic() + a.duration if a.duration else float("inf")
+    # Every 10ms, add the requests due since the last tick and hand them to free workers. The credit
+    # is capped, so after the workers were all busy at most one batch of --workers goes out at once.
+    t0 = time.monotonic()
+    deadline = t0 + a.duration if a.duration else float("inf")
+    credit, prev, sent, since = 0.0, t0, 0, t0
     try:
-        while time.monotonic() < deadline:
-            stop.wait(min(5, max(0, deadline - time.monotonic())))
-            with lock:
-                print(f"{time.strftime('%H:%M:%S')} {dict(counts)}", flush=True)
+        while (now := time.monotonic()) < deadline:
+            name, factor = phase_at(profile, now - t0)
+            credit = min(credit + a.rps * factor * (now - prev), a.workers)
+            prev = now
+            while credit >= 1 and free.acquire(blocking=False):
+                credit -= 1
+                pool.submit(send)
+            if now - since >= 5:
+                with lock:
+                    total, snapshot = sum(counts.values()), dict(counts)
+                print(f"{time.strftime('%H:%M:%S')} {name:<6} target {a.rps * factor:5.1f} req/s,"
+                      f" sent {(total - sent) / (now - since):5.1f} req/s  {snapshot}", flush=True)
+                sent, since = total, now
+            time.sleep(0.01)
     except KeyboardInterrupt:
         pass
     finally:
-        stop.set()
-        for t in threads:
-            t.join(timeout=11)
+        pool.shutdown(cancel_futures=True)
     print(f"total {sum(counts.values())}: {dict(counts)}")
 
 
