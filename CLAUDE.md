@@ -192,10 +192,48 @@ docker compose down
 
 ---
 
-## CICD + Infrastructure
+## Documentation
 
-> For CI/CD setup (Jenkins, pipeline, Smee) see [docs/cicd-workflow-local-first.md](docs/cicd-workflow-local-first.md).
-> For local infrastructure (Kubernetes, Minikube) see [docs/infra-local.md](docs/infra-local.md).
-> For AWS infrastructure (Terraform, AWS resources) see [docs/infra-aws.md](docs/infra-aws.md).
-> For monitoring (Prometheus, Grafana, metric archive) see [docs/monitoring.md](docs/monitoring.md).
-> For editing from Windows (VS Code + WSL, Visual Studio clone synced via git remotes) see [docs/dev-workflow-windows.md](docs/dev-workflow-windows.md).
+Before adding or moving a doc, read [docs/README.md](docs/README.md): it says what each folder is for and where a new
+doc goes. When working in one of these areas, read its doc first:
+
+### Architecture
+
+| Working on | Read |
+| --- | --- |
+| Gaku and the external services around it | [system-context.md](docs/architecture/system-context.md) |
+| Layers, projects, where a new type belongs | [software.md](docs/architecture/software.md), [class-diagram.md](docs/architecture/class-diagram.md) |
+| Entities, migrations, spatial queries | [database.md](docs/architecture/database.md) |
+
+### Logic
+
+| Working on | Read |
+| --- | --- |
+| Hiking paths: OSM import, PostGIS storage, map reads | [hiking-path-data-flow.md](docs/logic/hiking-path-data-flow.md) |
+| Nominatim and Overpass requests | [osm-integration.md](docs/logic/osm-integration.md) |
+
+### Development
+
+| Working on | Read |
+| --- | --- |
+| C# or JavaScript code | [code-convention.md](docs/development/code-convention.md) |
+| Workflow between WSL and the Windows host | [dev-workflow-windows.md](docs/development/dev-workflow-windows.md) |
+
+### Operations
+
+| Working on | Read |
+| --- | --- |
+| Local cluster: minikube, Helm chart | [infra-local.md](docs/operations/infra-local.md) |
+| AWS: Terraform, EKS, RDS | [infra-aws.md](docs/operations/infra-aws.md) |
+| CI/CD: Jenkins pipeline, Smee | [cicd-workflow-local-first.md](docs/operations/cicd-workflow-local-first.md) (local), [cicd-workflow-aws.md](docs/operations/cicd-workflow-aws.md) (AWS) |
+| Monitoring: Prometheus, Grafana, metric archive | [monitoring.md](docs/operations/monitoring.md) |
+| Pass/fail status of infra components | [infra-test-status.md](docs/operations/infra-test-status.md) |
+| A localhost port | [ports.md](docs/operations/ports.md) |
+
+### Any area
+
+| Working on | Read |
+| --- | --- |
+| A term used in code or docs | [glossary.md](docs/glossary.md) |
+| An error that may have been seen before | [issues/](docs/issues/) |
+| A proposal not yet built | [ideas/](docs/ideas/) |
