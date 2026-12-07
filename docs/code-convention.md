@@ -13,6 +13,7 @@ When this document and the code disagree, the document wins and the code gets fi
 - **DB tables**: singular — `Trail`, `Waypoint`. Set the name explicitly with `builder.ToTable("Trail")` in
   the entity's `IEntityTypeConfiguration`.
 - **Enums**: singular type name, plural only for `[Flags]` — `DifficultyLevel`, `TrailType`
+- **OpenStreetMap**: written as `OSM`
 
 ### 1.2 C# casing
 
