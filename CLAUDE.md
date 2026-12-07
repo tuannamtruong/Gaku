@@ -70,13 +70,10 @@ tests/
   Gaku.Web.Tests/
 ```
 
-### Naming Conventions
+### Convention
 
-- **Entities, DTOs, value objects**: singular — `Trail`, `TrailDto`, `Coordinates`
-- **C# folders**: plural — `Entities/`, `ValueObjects/`, `Endpoints/`, `Repositories/`, `Services/`, `Interfaces/`
-- **Interfaces**: `I` prefix + singular noun — `ITrailRepository`, `IUnitOfWork`
-- **DB tables**: singular — `Trail`, `Waypoint`, `Location` (EF default; do not pluralise)
-- **Enums**: singular type name, plural only for `[Flags]` — `DifficultyLevel`, `TrailType`
+When writing or changing C# or JavaScript code, follow [docs/code-convention.md](docs/code-convention.md): naming,
+style, XML doc comments (C#) and JSDoc (JavaScript).
 
 ## Key Design Decisions
 
