@@ -8,6 +8,7 @@ public partial class GakuDbContext(DbContextOptions<GakuDbContext> options) : Db
     public DbSet<Trail> Trails => Set<Trail>();
     public DbSet<Waypoint> Waypoints => Set<Waypoint>();
     public DbSet<Location> Locations => Set<Location>();
+    public DbSet<HikingPath> HikingPaths => Set<HikingPath>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

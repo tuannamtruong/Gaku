@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DataSeeder>();
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<GakuDbContext>());
         services.AddScoped<ITrailRepository, TrailRepository>();
+        services.AddScoped<IHikingPathRepository, HikingPathRepository>();
         services.AddScoped<IOpenStreetMapService, OpenStreetMapService>();
 
         services.AddHttpClient(HttpClientNames.Nominatim, client =>
