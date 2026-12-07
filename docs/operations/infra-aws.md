@@ -124,7 +124,7 @@ make lbc_uninstall ENV=staging
 ```
 
 `LBC_CHART_VERSION` in `infra/k8s/k8s.mk` pins the version; override it on the command line to
-upgrade. [docs/archive/2026-09-24-alb-controller-staging.md](archive/2026-09-24-alb-controller-staging.md) carries the reasoning — why
+upgrade. [docs/operations/test-reports/2026-09-24-alb-controller-staging.md](test-reports/2026-09-24-alb-controller-staging.md) carries the reasoning — why
 Helm rather than an EKS add-on or Terraform — and how to prove the controller reaches AWS and
 balances traffic.
 
@@ -245,7 +245,7 @@ pushes and the EKS API are outbound or use their own security group rule.
 
 ### 5.6 in-cluster-controller-identity
 
-IAM roles for the controllers in [§4.2 Cluster controllers](#42-cluster-controllers), each bound
+IAM roles for the controllers in [§4.1 Cluster controllers](#41-cluster-controllers), each bound
 to one Kubernetes service account by an `aws_eks_pod_identity_association`. The
 `eks-pod-identity-agent` addon in the EKS module is what vends the credentials to the pod.
 
@@ -405,7 +405,7 @@ controller and no cluster to run it against.
 | An ECR push from a workstation — `make docker_push` still targets DockerHub | 8 |
 
 The External Secrets Operator and the cluster autoscaler in
-[§4.2 Cluster controllers](#42-cluster-controllers) are still installed by hand, and neither has
+[§4.1 Cluster controllers](#41-cluster-controllers) are still installed by hand, and neither has
 an IAM role in `modules/in-cluster-controller-identity` yet, which that section describes as if
 all three did. The load balancer controller has `make lbc_install`. All three are cluster-wide
 singletons installed once per environment rather than per deploy, so they sit outside the pipeline

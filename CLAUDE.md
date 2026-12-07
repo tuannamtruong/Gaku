@@ -6,7 +6,7 @@ ASP.NET application for hiking across Europe.
 
 ### Deep dive
 
-See [docs/architecture-software.md](docs/architecture-software.md) for more architectural details and diagrams.
+See [docs/architecture/software.md](docs/architecture/software.md) for more architectural details and diagrams.
 
 ### Clean Architecture Overview
 
@@ -31,7 +31,7 @@ Gaku.Domain                             business rules and data shapes
 
 ## Project
 
-See [docs/class-diagram.md](docs/class-diagram.md) for per-project class diagrams.
+See [docs/architecture/class-diagram.md](docs/architecture/class-diagram.md) for per-project class diagrams.
 
 ### Project Map
 
@@ -72,7 +72,7 @@ tests/
 
 ### Convention
 
-When writing or changing C# or JavaScript code, follow [docs/code-convention.md](docs/code-convention.md): naming,
+When writing or changing C# or JavaScript code, follow [docs/development/code-convention.md](docs/development/code-convention.md): naming,
 style, XML doc comments (C#) and JSDoc (JavaScript).
 
 ## Key Design Decisions
@@ -182,7 +182,7 @@ docker compose up postgres db-migrator -d
 docker compose up --build -d
 ```
 
-Ports: see [docs/ports.md](docs/ports.md).
+Ports: see [docs/operations/ports.md](docs/operations/ports.md).
 
 Stop and remove containers (data volume is preserved):
 

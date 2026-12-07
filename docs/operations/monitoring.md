@@ -103,7 +103,7 @@ These signals have no usable reading from the run:
 
 | Signal | Act when |
 | --- | --- |
-| 5xx share | Above 0. The run's 500s are [`GET /api/trails/nearby` returns 500](issues/trails-nearby-relation-trails-does-not-exist.md); repeat the run once it is fixed |
+| 5xx share | Above 0. The run's 500s are [`GET /api/trails/nearby` returns 500](../issues/trails-nearby-relation-trails-does-not-exist.md); repeat the run once it is fixed |
 | Restarts | Any. `kubectl -n gaku describe pod <pod>` shows `OOMKilled` or the exit code, `kubectl -n gaku logs <pod> --previous` the last output before the restart |
 | Pool `used` | Reaches `max`: requests wait for a connection. The gauge only samples, so `used` near `max` at a scrape already means a busy pool |
 | Nominatim rate, all pods together | 1 req/s or more: Nominatim's usage policy allows at most 1 req/s per application |

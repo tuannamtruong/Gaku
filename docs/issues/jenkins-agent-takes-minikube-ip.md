@@ -11,7 +11,7 @@ from the docker daemon itself.
 **Address clash.** With minikube stopped, a build starts an agent, and the agent takes minikube's address
 `192.168.49.2`. `minikube start` then fails for as long as that agent exists. The same clash with the earlier single
 Jenkins container is recorded in
-[container-cannot-reach-minikube.md §2.1.1 Network](../archive/container-cannot-reach-minikube.md#211-network):
+[container-cannot-reach-minikube.md §2.1.1 Network](container-cannot-reach-minikube.md#211-network):
 
 ```
 failed to set up container networking: Address already in use
@@ -83,15 +83,16 @@ service:
 Only one stage needs the network. `Deploy to Local K8s` (`infra/jenkins/local/Jenkinsfile:216`) is the only stage that
 runs `helm`, and it runs only on `master`.
 
-**Why nothing caught it.** The verification in
-[planning-to-implement-docker.md](../planning-to-implement-docker.md#verification) runs builds with minikube up.
+**Why nothing caught it.** The verification in the Docker cloud agent plan (`planning-to-implement-docker.md`, never
+committed) runs builds with minikube up.
 The node then holds `.2`, agents get `.3` and above, and every stage passes. The clash needs minikube stopped
 while Jenkins runs. That was the state of this machine on 2026-11-26: the `minikube` container had exited 29 hours
 earlier, and no container was attached to the network.
 
-**Introduced by** the staged, uncommitted change "Run builds on Docker cloud agents", commit 3 in
-[planning-to-implement-docker.md](../planning-to-implement-docker.md#commits). The plan accepted the risk, and
-[cicd-workflow-local-first.md §4.3.5 Build agents](../cicd-workflow-local-first.md#435-build-agents) records it.
+**Introduced by** the staged, uncommitted change "Run builds on Docker cloud agents", commit 3 of the same plan. The
+plan accepted the risk, and
+[cicd-workflow-local-first.md §4.3.5 Build agents](../operations/cicd-workflow-local-first.md#435-build-agents)
+records it.
 
 ## 3. Reproduction
 
@@ -241,12 +242,12 @@ stage('Deploy to Local K8s') {
 - There is no disconnect step. Docker-plugin removes the agent when the build ends, which frees the address, and only
   the pipeline's `post { always }` block runs after Deploy.
 
-Docs to update with the fix, in `docs/cicd-workflow-local-first.md`:
+Docs to update with the fix, in `docs/operations/cicd-workflow-local-first.md`:
 
-- [§4.3.2 Jenkins-Agent kubeconfig](../cicd-workflow-local-first.md#432-jenkins-agent-kubeconfig) says the agent
-  "runs on the `minikube` docker network".
-- The third bullet of [§4.3.5 Build agents](../cicd-workflow-local-first.md#435-build-agents) describes the risk this
-  fix removes.
+- [§4.3.2 Jenkins-Agent kubeconfig](../operations/cicd-workflow-local-first.md#432-jenkins-agent-kubeconfig) says the
+  agent "runs on the `minikube` docker network".
+- The third bullet of [§4.3.5 Build agents](../operations/cicd-workflow-local-first.md#435-build-agents) describes the
+  risk this fix removes.
 
 Verification:
 

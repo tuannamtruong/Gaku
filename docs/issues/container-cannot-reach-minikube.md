@@ -1,4 +1,4 @@
-# Local Jenkins deploy plan, v4: images through Docker Hub
+# Local Jenkins Load and Deploy stages fail: the `gaku-jenkins` container cannot reach minikube
 
 The local Jenkins pipeline should deploy every push to `master` into minikube, but its Load and Deploy stages fail on
 every build: the `gaku-jenkins` container (local Jenkins server `infra/jenkins/local/docker-compose.yml`) can't reach minikube.
@@ -184,7 +184,7 @@ Delete the minikube block from `infra/jenkins/local/Dockerfile`; nothing calls t
 | `infra/jenkins/jenkins.mk` | `jenkins_kubeconfig`, required by `jenkins_up` and `jenkins_rebuild` ([§2.1.2 Kubeconfig](#212-kubeconfig)) |
 | `Makefile` | `local_up: startup jenkins_up pg_up`. It depended on `minikube_up`, which no make file defines, and Jenkins now needs minikube's network to start |
 | `README.md` | `make minikube_up` replaced by `minikube start`; `startup` waits for gaku pods, which a fresh cluster lacks |
-| `docs/cicd-workflow-local-first.md` | [§4.3 Jenkins](../cicd-workflow-local-first.md#43-jenkins): `jenkins_kubeconfig` and the `dockerhub` credential; [§5 Local CD Setup for minikube + K8s](../cicd-workflow-local-first.md#5-local-cd-setup-for-minikube--k8s): a push to `master` pushes the images to Docker Hub and redeploys minikube |
+| `docs/operations/cicd-workflow-local-first.md` | [§4.3 Jenkins](../operations/cicd-workflow-local-first.md#43-jenkins): `jenkins_kubeconfig` and the `dockerhub` credential; [§5 Local CD Setup for minikube + K8s](../operations/cicd-workflow-local-first.md#5-local-cd-setup-for-minikube--k8s): a push to `master` pushes the images to Docker Hub and redeploys minikube |
 | Jenkins credentials | `dockerhub` ([§2.2.1 Docker Hub credential](#221-docker-hub-credential)) |
 
 ## 3. Before and after
@@ -275,9 +275,9 @@ Mounts into `gaku-jenkins`:
 | --- | --- |
 | Copy the images with `docker save` piped to `docker exec -i minikube docker load` | No credentials, no internet, nothing public. But the Load stage works only while the node's container runtime is docker, and it does not exercise the push-then-pull flow of the AWS pipeline. This is the fallback if a Docker Hub tripwire in [§5.3 Tripwires](#53-tripwires) fires |
 | Private Docker Hub repositories | The node would need an `imagePullSecret`, which the chart does not render, and the repositories contains no sensitive info. |
-| Registry and pull policy in `values-local.yaml` | Breaks the manual path in `docs/infra-local.md`: images loaded as `gaku-api:latest` no longer match the chart |
+| Registry and pull policy in `values-local.yaml` | Breaks the manual path in `docs/operations/infra-local.md`: images loaded as `gaku-api:latest` no longer match the chart |
 | Registry addon inside minikube | No internet or credentials, but the host daemon would push to a plain-HTTP registry at `192.168.49.2:5000`, which needs `insecure-registries` in the daemon config and a daemon restart |
 | Tests only: delete Push and Deploy, deploy by hand | Gives up the automatic deploy and the rehearsal of the AWS deploy stage. This is the last fallback |
 | Retire local Jenkins, run tests in GitHub Actions | Increase dependency on GitHub for CICD process. |
 | Mount `~/.minikube` | Fixes item 1, and with a read-write mount the profile and cache in item 4, but not the addresses in items 2 and 3 ([§1 Why the container cannot reach minikube](#1-why-the-container-cannot-reach-minikube)) |
-| `network_mode: host` for Jenkins | `smee` can no longer reach `http://jenkins:8080`, and Jenkins takes host port 8080 from the docker compose API ([ports.md](../ports.md)) |
+| `network_mode: host` for Jenkins | `smee` can no longer reach `http://jenkins:8080`, and Jenkins takes host port 8080 from the docker compose API ([ports.md](../operations/ports.md)) |

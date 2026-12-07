@@ -179,15 +179,14 @@ Docs for this project are in `docs/`.
 
 | Page | Source |
 | --- | --- |
-| [Solution architecture](../../wiki/System-Context) | `docs/architecture-solution.md` |
-| [Software architecture](../../wiki/Architecture-Overview) | `docs/architecture-software.md` |
-| [Class Diagrams](../../wiki/Class-Diagrams) | `docs/class-diagram.md` |
-| [Database Schema](../../wiki/Database-Schema) | `docs/database.md` |
-| [OSM Integration](../../wiki/OSM-Integration) | `docs/osm-integration.md` |
-| [Infrastructure — Local](../../wiki/Infrastructure-Local) | `docs/infra-local.md` |
-| [Infrastructure — AWS](../../wiki/Infrastructure-AWS) | `docs/infra-aws.md` |
-| [CICD Workflow](../../wiki/CICD-Workflow) | `docs/cicd-workflow-local-first.md` |
-| [CICD Roadmap](../../wiki/CICD-Roadmap) | `docs/cicd-plan.md` |
+| [Solution architecture](../../wiki/System-Context) | `docs/architecture/system-context.md` |
+| [Software architecture](../../wiki/Architecture-Overview) | `docs/architecture/software.md` |
+| [Class Diagrams](../../wiki/Class-Diagrams) | `docs/architecture/class-diagram.md` |
+| [Database Schema](../../wiki/Database-Schema) | `docs/architecture/database.md` |
+| [OSM Integration](../../wiki/OSM-Integration) | `docs/logic/osm-integration.md` |
+| [Infrastructure — Local](../../wiki/Infrastructure-Local) | `docs/operations/infra-local.md` |
+| [Infrastructure — AWS](../../wiki/Infrastructure-AWS) | `docs/operations/infra-aws.md` |
+| [CICD Workflow](../../wiki/CICD-Workflow) | `docs/operations/cicd-workflow-local-first.md` |
 
 The docs are published to [GitHub wiki](../../wiki) automatically. 
 To work the wiki: [§2 Adding a page](docs/wiki/README.md#2-adding-a-page).

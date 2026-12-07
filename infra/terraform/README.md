@@ -1,3 +1,3 @@
 # Terraform
 
-See [docs/infra-aws.md](../../docs/infra-aws.md).
+See [docs/operations/infra-aws.md](../../docs/operations/infra-aws.md).

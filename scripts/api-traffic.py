@@ -12,7 +12,7 @@ Skips /api/map/*: those call Nominatim and Overpass, which rate-limit.
 Usage:
   scripts/api-traffic.py                          # http://localhost:8080, 5 req/s until Ctrl+C
   scripts/api-traffic.py http://gaku.local --rps 20 --duration 300
-  scripts/api-traffic.py http://localhost:8082 --profile waves   # minikube API port-forward, see docs/monitoring.md §5
+  scripts/api-traffic.py http://localhost:8082 --profile waves   # minikube API port-forward, see docs/operations/monitoring.md §5
   python3 -B -m doctest scripts/api-traffic.py    # check phase_at
 """
 import argparse

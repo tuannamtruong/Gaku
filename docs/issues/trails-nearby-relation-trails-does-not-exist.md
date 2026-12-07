@@ -5,7 +5,7 @@
 ### 1.1 Observed failure
 
 Found on 2026-11-28 by the `waves` run of `scripts/api-traffic.py` against minikube, recorded in
-[Load profiles for the API traffic script §4 Findings](../archive/2026-11-28-api-traffic-profile-local.md#4-findings).
+[Monitoring §2.3 Normal traffic](../operations/monitoring.md#23-normal-traffic).
 Every request to `/api/trails/nearby` with `lat`, `lon` and `radiusKm` returned 500, 606 in that run. The API log
 gave the cause:
 
@@ -37,9 +37,9 @@ sum by (http_route) (rate(microsoft_aspnetcore_hosting_http_server_request_durat
   staging, production and docker compose.
 - The Blazor app is not affected. No page in `src/Gaku.Web` calls `GetNearbyAsync`; the trails on the home map
   (`MapInfoDto.NearbyTrails`) come from Overpass, not from the database.
-- The baseline in [Monitoring §2.3 Normal traffic](../monitoring.md#23-normal-traffic) was measured while 17% of the
-  requests failed. Those requests throw instead of running PostGIS, so CPU per request and the capacity estimate
-  there are skewed.
+- The baseline in [Monitoring §2.3 Normal traffic](../operations/monitoring.md#23-normal-traffic) was measured while
+  17% of the requests failed. Those requests throw instead of running PostGIS, so CPU per request and the capacity
+  estimate there are skewed.
 
 ## 2. Root cause
 
@@ -152,4 +152,4 @@ Option 1 with the test from option 4, as proposed after the 2026-11-28 run:
 ```
 
 After the fix, rebuild and redeploy the API image, repeat the `waves` run, and replace the readings in
-[Monitoring §2.3 Normal traffic](../monitoring.md#23-normal-traffic).
+[Monitoring §2.3 Normal traffic](../operations/monitoring.md#23-normal-traffic).

@@ -72,4 +72,4 @@ done
 terraform destroy -target=module.ecr
 ```
 
-Revert the edit from [§1 Cut the EKS wire](#1-cut-the-eks-wire).
+Revert the edit from [§1 Disable EKS](#1-disable-eks).
