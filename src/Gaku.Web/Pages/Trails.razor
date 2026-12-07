@@ -9,7 +9,7 @@
 
     <div class="search-bar">
         <input type="search" placeholder="Search trails, countries, regions…"
-               @bind="_query" @bind:event="oninput" @onkeyup="OnKeyUp" />
+               @bind="_query" @bind:event="oninput" @onkeyup="OnKeyUpAsync" />
         <button class="btn-primary" @onclick="SearchAsync">Search</button>
     </div>
 
@@ -24,7 +24,7 @@
     else
     {
         <div class="trail-grid">
-            @foreach (var trail in _trails ?? [])
+            @foreach (TrailSummaryDto trail in _trails ?? [])
             {
                 <div class="trail-card">
                     <h3>@trail.Name</h3>
@@ -40,7 +40,7 @@
                     @if (trail.Tags.Any())
                     {
                         <div class="trail-meta" style="margin-top:.5rem">
-                            @foreach (var tag in trail.Tags)
+                            @foreach (string tag in trail.Tags)
                             {
                                 <span class="badge">@tag</span>
                             }
@@ -60,7 +60,7 @@
     protected override async Task OnInitializedAsync() =>
         await LoadAllAsync();
 
-    private async Task OnKeyUp(KeyboardEventArgs e)
+    private async Task OnKeyUpAsync(KeyboardEventArgs e)
     {
         if (e.Key == "Enter") await SearchAsync();
     }

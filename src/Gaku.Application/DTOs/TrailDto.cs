@@ -2,6 +2,9 @@ using Gaku.Domain.Enums;
 
 namespace Gaku.Application.DTOs;
 
+/// <summary>A trail with all its details and waypoints.</summary>
+/// <param name="CreatedAt">Creation time in UTC.</param>
+/// <param name="UpdatedAt">Time of the last update in UTC, or <c>null</c> if the trail was never updated.</param>
 public record TrailDto(
     Guid Id,
     string Name,
@@ -19,6 +22,7 @@ public record TrailDto(
     DateTime CreatedAt,
     DateTime? UpdatedAt);
 
+/// <summary>Short form of a trail for lists and search results.</summary>
 public record TrailSummaryDto(
     Guid Id,
     string Name,

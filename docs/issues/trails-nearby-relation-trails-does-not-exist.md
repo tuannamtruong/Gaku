@@ -139,6 +139,9 @@ Option 4 adds to 1, 2 or 3 rather than replacing them.
 
 Open as of 2026-11-30. No workaround: API clients cannot get the nearby search, and no page depends on it.
 
+2026-12-07: the one-line fix from [§5.1](#51-proposed-fix) is in `TrailRepository.GetNearbyAsync`. It is not yet
+verified against PostgreSQL, and the test from option 4 is still missing.
+
 ### 5.1 Proposed fix
 
 Option 1 with the test from option 4, as proposed after the 2026-11-28 run:

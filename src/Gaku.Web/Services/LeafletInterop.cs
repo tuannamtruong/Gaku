@@ -7,32 +7,35 @@ public sealed class LeafletInterop(IJSRuntime js) : IAsyncDisposable
 {
     private IJSObjectReference? _module;
 
-    private async Task<IJSObjectReference> GetModuleAsync() =>
+    private async Task<IJSObjectReference> GetModuleAsync(CancellationToken cancellationToken) =>
         _module ??= await js.InvokeAsync<IJSObjectReference>(
-            "import", "./js/leaflet-interop.js");
+            "import", cancellationToken, "./js/leaflet-interop.js");
 
-    public async Task InitMapAsync(string elementId, double lat, double lon, int zoom)
+    public async Task InitMapAsync(
+        string elementId, double lat, double lon, int zoom, CancellationToken cancellationToken = default)
     {
-        var module = await GetModuleAsync();
-        await module.InvokeVoidAsync("initMap", elementId, lat, lon, zoom);
+        IJSObjectReference module = await GetModuleAsync(cancellationToken);
+        await module.InvokeVoidAsync("initMap", cancellationToken, elementId, lat, lon, zoom);
     }
 
-    public async Task RenderTrailsAsync(string elementId, IReadOnlyList<OsmTrailDataDto> trails)
+    public async Task RenderTrailsAsync(
+        string elementId, IReadOnlyList<OsmTrailDataDto> trails, CancellationToken cancellationToken = default)
     {
-        var module = await GetModuleAsync();
-        await module.InvokeVoidAsync("renderTrails", elementId, trails);
+        IJSObjectReference module = await GetModuleAsync(cancellationToken);
+        await module.InvokeVoidAsync("renderTrails", cancellationToken, elementId, trails);
     }
 
-    public async Task SetViewAsync(string elementId, double lat, double lon, int zoom)
+    public async Task SetViewAsync(
+        string elementId, double lat, double lon, int zoom, CancellationToken cancellationToken = default)
     {
-        var module = await GetModuleAsync();
-        await module.InvokeVoidAsync("setView", elementId, lat, lon, zoom);
+        IJSObjectReference module = await GetModuleAsync(cancellationToken);
+        await module.InvokeVoidAsync("setView", cancellationToken, elementId, lat, lon, zoom);
     }
 
-    public async Task DestroyMapAsync(string elementId)
+    public async Task DestroyMapAsync(string elementId, CancellationToken cancellationToken = default)
     {
         if (_module is null) return;
-        await _module.InvokeVoidAsync("destroyMap", elementId);
+        await _module.InvokeVoidAsync("destroyMap", cancellationToken, elementId);
     }
 
     public async ValueTask DisposeAsync()

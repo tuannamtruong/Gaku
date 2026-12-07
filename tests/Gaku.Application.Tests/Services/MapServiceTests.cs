@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Xunit;
+using Gaku.Application.DTOs;
 using Gaku.Application.Services;
 using Gaku.Application.Interfaces;
 using Gaku.Domain.ValueObjects;
@@ -15,7 +16,7 @@ public class MapServiceTests
     public MapServiceTests() => _sut = new MapService(_osmService);
 
     [Fact]
-    public async Task GetMapInfoAsync_ReturnsMappedDto()
+    public async Task GetMapInfoAsync_ValidCoordinates_ReturnsMappedDto()
     {
         var center = new Coordinates(46.8, 8.2);
         var bounds = new BoundingBox(46.0, 7.4, 47.6, 9.0);
@@ -26,7 +27,7 @@ public class MapServiceTests
         _osmService.GetTrailsInBoundsAsync(Arg.Any<BoundingBox>(), Arg.Any<CancellationToken>())
             .Returns([]);
 
-        var result = await _sut.GetMapInfoAsync(46.8, 8.2, 7);
+        MapInfoDto result = await _sut.GetMapInfoAsync(46.8, 8.2, 7);
 
         result.Center.Latitude.Should().Be(46.8);
         result.Center.Longitude.Should().Be(8.2);
@@ -36,7 +37,7 @@ public class MapServiceTests
     }
 
     [Fact]
-    public async Task GetMapInfoAsync_MapsOsmTrailsToDtos()
+    public async Task GetMapInfoAsync_OsmTrailsInBounds_MapsTrailsToDtos()
     {
         var center = new Coordinates(46.0, 8.0);
         var bounds = new BoundingBox(45.5, 7.5, 46.5, 8.5);
@@ -50,7 +51,7 @@ public class MapServiceTests
         _osmService.GetTrailsInBoundsAsync(Arg.Any<BoundingBox>(), Arg.Any<CancellationToken>())
             .Returns([osmTrail]);
 
-        var result = await _sut.GetMapInfoAsync(46.0, 8.0, 12);
+        MapInfoDto result = await _sut.GetMapInfoAsync(46.0, 8.0, 12);
 
         result.NearbyTrails.Should().HaveCount(1);
         result.NearbyTrails[0].Name.Should().Be("Höhenweg");
@@ -58,7 +59,7 @@ public class MapServiceTests
     }
 
     [Fact]
-    public async Task SearchLocationsAsync_ReturnsMappedDtos()
+    public async Task SearchLocationsAsync_MatchingQuery_ReturnsMappedDtos()
     {
         _osmService.SearchLocationsAsync("Zermatt", Arg.Any<CancellationToken>())
             .Returns([
@@ -67,7 +68,7 @@ public class MapServiceTests
                     new Coordinates(46.02, 7.75), null)
             ]);
 
-        var results = await _sut.SearchLocationsAsync("Zermatt");
+        IReadOnlyList<LocationDto> results = await _sut.SearchLocationsAsync("Zermatt");
 
         results.Should().HaveCount(1);
         results[0].DisplayName.Should().Contain("Zermatt");
@@ -84,7 +85,7 @@ public class MapServiceTests
         _osmService.GetMapInfoAsync(Arg.Any<Coordinates>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(new MapInfo(center, zoom, "https://tile.url", bounds));
 
-        var result = await _sut.GetMapInfoAsync(46.8, 8.2, zoom);
+        MapInfoDto result = await _sut.GetMapInfoAsync(46.8, 8.2, zoom);
 
         result.NearbyTrails.Should().BeEmpty();
         await _osmService.DidNotReceive().GetTrailsInBoundsAsync(Arg.Any<BoundingBox>(), Arg.Any<CancellationToken>());

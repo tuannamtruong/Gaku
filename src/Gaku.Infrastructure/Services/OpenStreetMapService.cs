@@ -14,16 +14,18 @@ public class OpenStreetMapService(
 {
     private const string TileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 
+    /// <inheritdoc/>
     public Task<MapInfo> GetMapInfoAsync(Coordinates center, int zoom, CancellationToken cancellationToken = default)
     {
-        var bounds = ComputeBounds(center, zoom);
+        BoundingBox bounds = ComputeBounds(center, zoom);
         return Task.FromResult(new MapInfo(center, zoom, TileUrl, bounds));
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<NominatimResult>> SearchLocationsAsync(
         string query, CancellationToken cancellationToken = default)
     {
-        var client = httpClientFactory.CreateClient(HttpClientNames.Nominatim);
+        HttpClient client = httpClientFactory.CreateClient(HttpClientNames.Nominatim);
         var url = $"/search?q={Uri.EscapeDataString(query)}&format=json&addressdetails=1&limit=10&countrycodes=";
 
         try
@@ -44,7 +46,7 @@ public class OpenStreetMapService(
     public async Task<IReadOnlyList<OsmTrailData>> GetTrailsInBoundsAsync(
         BoundingBox bounds, CancellationToken cancellationToken = default)
     {
-        var client = httpClientFactory.CreateClient(HttpClientNames.Overpass);
+        HttpClient client = httpClientFactory.CreateClient(HttpClientNames.Overpass);
         var bbox = string.Create(CultureInfo.InvariantCulture,
             $"{bounds.MinLatitude},{bounds.MinLongitude},{bounds.MaxLatitude},{bounds.MaxLongitude}");
         var query = $"""
@@ -64,7 +66,7 @@ public class OpenStreetMapService(
                 new KeyValuePair<string, string>("data", query)
             ]);
 
-            var response = await client.PostAsync("/api/interpreter", content, cancellationToken);
+            HttpResponseMessage response = await client.PostAsync("/api/interpreter", content, cancellationToken);
             response.EnsureSuccessStatusCode();
 
             var result = await response.Content.ReadFromJsonAsync<OverpassResponse>(
@@ -79,13 +81,12 @@ public class OpenStreetMapService(
         }
     }
 
-
     /// <summary>
     /// Converts Overpass ways into trails by resolving each way's node IDs to coordinates.
     /// </summary>
-    /// <param name="result">The deserialized Overpass response, or null if the body was empty.</param>
+    /// <param name="result">The deserialized Overpass response, or <c>null</c> if the body was empty.</param>
     /// <returns>
-    /// The trails whose paths have at least two points, 
+    /// The trails whose paths have at least two points,
     /// or an empty list if <paramref name="result"/> has no elements.
     /// </returns>
     /// <remarks>
@@ -97,31 +98,34 @@ public class OpenStreetMapService(
     {
         if (result?.Elements is null) return [];
 
-        var nodes = result.Elements
+        Dictionary<long, Coordinates> nodes = result.Elements
             .Where(e => e.Type == "node")
             .ToDictionary(e => e.Id, e => new Coordinates(e.Lat ?? 0, e.Lon ?? 0));
 
         return result.Elements
-            .Where(e => e.Type == "way" && e.Tags is not null && e.Nodes is not null)
-            .Select(e => new OsmTrailData(
-                e.Id,
-                e.Tags!.GetValueOrDefault("name", $"Trail {e.Id}"),
-                e.Tags!.GetValueOrDefault("surface"),
-                e.Tags!.GetValueOrDefault("sac_scale"),
-                e.Nodes!.Where(nodes.ContainsKey).Select(n => nodes[n]).ToList()))
+            .Select(e => e is { Type: "way", Tags: { } tags, Nodes: { } nodeIds }
+                ? new OsmTrailData(
+                    e.Id,
+                    tags.GetValueOrDefault("name", $"Trail {e.Id}"),
+                    tags.GetValueOrDefault("surface"),
+                    tags.GetValueOrDefault("sac_scale"),
+                    nodeIds.Where(nodes.ContainsKey).Select(n => nodes[n]).ToList())
+                : null)
+            .OfType<OsmTrailData>()
             .Where(t => t.Path.Count > 1)
             .ToList();
     }
 
     private static BoundingBox ComputeBounds(Coordinates center, int zoom)
     {
-        // Approximate degrees per tile at given zoom level
-        var delta = 360.0 / Math.Pow(2, zoom);
+        // A tile spans 360 / 2^zoom degrees of longitude. Reusing that span for latitude is an
+        // approximation: away from the equator a Web Mercator tile covers fewer degrees of latitude.
+        double tileSpanDegrees = 360.0 / Math.Pow(2, zoom);
         return new BoundingBox(
-            center.Latitude - delta / 2,
-            center.Longitude - delta / 2,
-            center.Latitude + delta / 2,
-            center.Longitude + delta / 2);
+            center.Latitude - tileSpanDegrees / 2,
+            center.Longitude - tileSpanDegrees / 2,
+            center.Latitude + tileSpanDegrees / 2,
+            center.Longitude + tileSpanDegrees / 2);
     }
 
     private static NominatimResult ToNominatimResult(NominatimApiResponse r) => new(
@@ -130,6 +134,7 @@ public class OpenStreetMapService(
         r.DisplayName ?? string.Empty,
         r.Address?.Country ?? string.Empty,
         new Coordinates(r.Lat, r.Lon),
+        // Nominatim orders boundingbox as [minLat, maxLat, minLon, maxLon].
         r.BoundingBox is { Length: 4 }
             ? new BoundingBox(
                 double.Parse(r.BoundingBox[0], CultureInfo.InvariantCulture), double.Parse(r.BoundingBox[2], CultureInfo.InvariantCulture),
@@ -142,7 +147,6 @@ public class OpenStreetMapService(
         NumberHandling = JsonNumberHandling.AllowReadingFromString
     };
 
-    // Internal response models for deserialization
     private sealed class NominatimApiResponse
     {
         [JsonPropertyName("osm_id")] public long OsmId { get; set; }

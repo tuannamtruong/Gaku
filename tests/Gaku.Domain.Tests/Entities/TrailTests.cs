@@ -12,7 +12,7 @@ public class TrailTests
     private static readonly Coordinates Pyrenees = new(42.8, 0.7);
 
     [Fact]
-    public void Create_WithValidData_ReturnsTrail()
+    public void Create_ValidData_ReturnsTrail()
     {
         var trail = Trail.Create(
             "Tour du Mont Blanc", "Classic circuit route",
@@ -30,7 +30,7 @@ public class TrailTests
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public void Create_WithEmptyName_Throws(string name)
+    public void Create_EmptyOrWhitespaceName_ThrowsArgumentException(string name)
     {
         var act = () => Trail.Create(name, "desc",
             DifficultyLevel.Easy, 10, 500, Alps, Alps, "France", "Alps", TrailType.Loop);
@@ -39,7 +39,7 @@ public class TrailTests
     }
 
     [Fact]
-    public void Create_WithZeroDistance_Throws()
+    public void Create_ZeroDistance_ThrowsArgumentOutOfRangeException()
     {
         var act = () => Trail.Create("Trail", "desc",
             DifficultyLevel.Easy, 0, 500, Alps, Alps, "France", "Alps", TrailType.Loop);
@@ -48,9 +48,9 @@ public class TrailTests
     }
 
     [Fact]
-    public void AddTag_NormalisesAndDeduplicates()
+    public void AddTag_CaseAndWhitespaceVariants_StoresSingleNormalisedTag()
     {
-        var trail = CreateTrail();
+        Trail trail = CreateTrail();
 
         trail.AddTag("Alpine");
         trail.AddTag("alpine");
@@ -60,9 +60,9 @@ public class TrailTests
     }
 
     [Fact]
-    public void Update_ChangesPropertiesAndSetsUpdatedAt()
+    public void Update_ValidData_ChangesPropertiesAndSetsUpdatedAt()
     {
-        var trail = CreateTrail();
+        Trail trail = CreateTrail();
 
         trail.Update("New Name", "New desc", DifficultyLevel.Expert, 200, 12000);
 
@@ -73,9 +73,9 @@ public class TrailTests
     }
 
     [Fact]
-    public void AddWaypoint_AppendsToCollection()
+    public void AddWaypoint_ValidWaypoint_AppendsToWaypoints()
     {
-        var trail = CreateTrail();
+        Trail trail = CreateTrail();
         var waypoint = Waypoint.Create("Summit", Alps, 1, trail.Id, 4807);
 
         trail.AddWaypoint(waypoint);

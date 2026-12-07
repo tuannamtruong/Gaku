@@ -4,15 +4,19 @@ using Gaku.Domain.ValueObjects;
 
 namespace Gaku.Application.Services;
 
+/// <summary>Implements <see cref="IMapService"/> on top of <see cref="IOpenStreetMapService"/>.</summary>
 public class MapService(IOpenStreetMapService osmService) : IMapService
 {
+    // Below zoom 10 the bounds hold too many paths for one request to the public Overpass server.
+    private const int MinZoomForTrails = 10;
+
+    /// <inheritdoc/>
     public async Task<MapInfoDto> GetMapInfoAsync(
         double latitude, double longitude, int zoom, CancellationToken cancellationToken = default)
     {
         var center = new Coordinates(latitude, longitude);
-        var mapInfo = await osmService.GetMapInfoAsync(center, zoom, cancellationToken);
-        const int minZoomForTrails = 10;
-        var trails = zoom >= minZoomForTrails
+        MapInfo mapInfo = await osmService.GetMapInfoAsync(center, zoom, cancellationToken);
+        IReadOnlyList<OsmTrailData> trails = zoom >= MinZoomForTrails
             ? await osmService.GetTrailsInBoundsAsync(mapInfo.Bounds, cancellationToken)
             : Array.Empty<OsmTrailData>();
 
@@ -29,10 +33,11 @@ public class MapService(IOpenStreetMapService osmService) : IMapService
             )).ToList());
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<LocationDto>> SearchLocationsAsync(
         string query, CancellationToken cancellationToken = default)
     {
-        var results = await osmService.SearchLocationsAsync(query, cancellationToken);
+        IReadOnlyList<NominatimResult> results = await osmService.SearchLocationsAsync(query, cancellationToken);
 
         return results.Select(r => new LocationDto(
             r.OsmId, r.OsmType, r.DisplayName, r.Country,

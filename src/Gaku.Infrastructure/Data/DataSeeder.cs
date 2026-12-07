@@ -7,9 +7,9 @@ namespace Gaku.Infrastructure.Data;
 
 public class DataSeeder(GakuDbContext context)
 {
-    public async Task SeedAsync()
+    public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        if (await context.Trails.AnyAsync())
+        if (await context.Trails.AnyAsync(cancellationToken))
             return;
 
         var zugspitze = Trail.Create(
@@ -85,6 +85,6 @@ public class DataSeeder(GakuDbContext context)
 
         context.Trails.AddRange(zugspitze, treCime, chamonix);
         context.Locations.AddRange(zugspitzeArea, dolomites, chamonixValley);
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken);
     }
 }

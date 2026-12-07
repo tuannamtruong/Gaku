@@ -20,9 +20,9 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+using (IServiceScope scope = app.Services.CreateScope())
 {
     var seeder = scope.ServiceProvider.GetRequiredService<Gaku.Infrastructure.Data.DataSeeder>();
     try { await seeder.SeedAsync(); }

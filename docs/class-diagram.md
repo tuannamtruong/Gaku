@@ -221,19 +221,19 @@ classDiagram
         class TrailEndpoints {
             <<static>>
             +MapTrailEndpoints(IEndpointRouteBuilder)$ IEndpointRouteBuilder
-            +GetAll(ITrailService, CancellationToken)$ Task~Ok~
-            +GetById(Guid, ITrailService, CancellationToken)$ Task~Results~
-            +GetNearby(double, double, double, ITrailService, CancellationToken)$ Task~Ok~
-            +Search(string, ITrailService, CancellationToken)$ Task~Ok~
-            +Create(CreateTrailRequest, ITrailService, CancellationToken)$ Task~Created~
-            +Update(Guid, UpdateTrailRequest, ITrailService, CancellationToken)$ Task~Results~
-            +Delete(Guid, ITrailService, CancellationToken)$ Task~NoContent~
+            +GetAllAsync(ITrailService, CancellationToken)$ Task~Ok~
+            +GetByIdAsync(Guid, ITrailService, CancellationToken)$ Task~Results~
+            +GetNearbyAsync(double, double, double, ITrailService, CancellationToken)$ Task~Ok~
+            +SearchAsync(string, ITrailService, CancellationToken)$ Task~Ok~
+            +CreateAsync(CreateTrailRequest, ITrailService, CancellationToken)$ Task~Created~
+            +UpdateAsync(Guid, UpdateTrailRequest, ITrailService, CancellationToken)$ Task~Results~
+            +DeleteAsync(Guid, ITrailService, CancellationToken)$ Task~NoContent~
         }
         class MapEndpoints {
             <<static>>
             +MapMapEndpoints(IEndpointRouteBuilder)$ IEndpointRouteBuilder
-            +GetMapInfo(double, double, int, IMapService, CancellationToken)$ Task~Ok~
-            +SearchLocations(string, IMapService, CancellationToken)$ Task~Ok~
+            +GetMapInfoAsync(double, double, int, IMapService, CancellationToken)$ Task~Ok~
+            +SearchLocationsAsync(string, IMapService, CancellationToken)$ Task~Ok~
         }
     }
 
@@ -268,12 +268,12 @@ classDiagram
             <<sealed>>
             -IJSObjectReference? _module
             -IJSRuntime _jsRuntime
-            +InitMapAsync(string, double, double, int) Task
-            +RenderTrailsAsync(string, IReadOnlyList~OsmTrailDataDto~) Task
-            +SetViewAsync(string, double, double, int) Task
-            +DestroyMapAsync(string) Task
+            +InitMapAsync(string, double, double, int, CancellationToken) Task
+            +RenderTrailsAsync(string, IReadOnlyList~OsmTrailDataDto~, CancellationToken) Task
+            +SetViewAsync(string, double, double, int, CancellationToken) Task
+            +DestroyMapAsync(string, CancellationToken) Task
             +DisposeAsync() ValueTask
-            -GetModuleAsync() Task~IJSObjectReference~
+            -GetModuleAsync(CancellationToken) Task~IJSObjectReference~
         }
     }
 

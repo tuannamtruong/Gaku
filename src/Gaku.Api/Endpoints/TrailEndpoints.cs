@@ -8,60 +8,60 @@ public static class TrailEndpoints
 {
     public static IEndpointRouteBuilder MapTrailEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/trails").WithTags("Trails");
+        RouteGroupBuilder group = app.MapGroup("/api/trails").WithTags("Trails");
 
-        group.MapGet("/", GetAll);
-        group.MapGet("/{id:guid}", GetById);
-        group.MapGet("/nearby", GetNearby);
-        group.MapGet("/search", Search);
-        group.MapPost("/", Create);
-        group.MapPut("/{id:guid}", Update);
-        group.MapDelete("/{id:guid}", Delete);
+        group.MapGet("/", GetAllAsync);
+        group.MapGet("/{id:guid}", GetByIdAsync);
+        group.MapGet("/nearby", GetNearbyAsync);
+        group.MapGet("/search", SearchAsync);
+        group.MapPost("/", CreateAsync);
+        group.MapPut("/{id:guid}", UpdateAsync);
+        group.MapDelete("/{id:guid}", DeleteAsync);
 
         return app;
     }
 
-    private static async Task<Ok<IReadOnlyList<TrailSummaryDto>>> GetAll(
-        ITrailService service, CancellationToken ct)
+    private static async Task<Ok<IReadOnlyList<TrailSummaryDto>>> GetAllAsync(
+        ITrailService service, CancellationToken cancellationToken)
     {
-        var trails = await service.GetAllAsync(ct);
+        IReadOnlyList<TrailSummaryDto> trails = await service.GetAllAsync(cancellationToken);
         return TypedResults.Ok(trails);
     }
 
-    private static async Task<Results<Ok<TrailDto>, NotFound>> GetById(
-        Guid id, ITrailService service, CancellationToken ct)
+    private static async Task<Results<Ok<TrailDto>, NotFound>> GetByIdAsync(
+        Guid id, ITrailService service, CancellationToken cancellationToken)
     {
-        var trail = await service.GetByIdAsync(id, ct);
+        TrailDto? trail = await service.GetByIdAsync(id, cancellationToken);
         return trail is null ? TypedResults.NotFound() : TypedResults.Ok(trail);
     }
 
-    private static async Task<Ok<IReadOnlyList<TrailSummaryDto>>> GetNearby(
-        double lat, double lon, double radiusKm, ITrailService service, CancellationToken ct)
+    private static async Task<Ok<IReadOnlyList<TrailSummaryDto>>> GetNearbyAsync(
+        double lat, double lon, double radiusKm, ITrailService service, CancellationToken cancellationToken)
     {
-        var trails = await service.GetNearbyAsync(lat, lon, radiusKm, ct);
+        IReadOnlyList<TrailSummaryDto> trails = await service.GetNearbyAsync(lat, lon, radiusKm, cancellationToken);
         return TypedResults.Ok(trails);
     }
 
-    private static async Task<Ok<IReadOnlyList<TrailSummaryDto>>> Search(
-        string q, ITrailService service, CancellationToken ct)
+    private static async Task<Ok<IReadOnlyList<TrailSummaryDto>>> SearchAsync(
+        string q, ITrailService service, CancellationToken cancellationToken)
     {
-        var trails = await service.SearchAsync(q, ct);
+        IReadOnlyList<TrailSummaryDto> trails = await service.SearchAsync(q, cancellationToken);
         return TypedResults.Ok(trails);
     }
 
-    private static async Task<Created<TrailDto>> Create(
-        CreateTrailRequest request, ITrailService service, CancellationToken ct)
+    private static async Task<Created<TrailDto>> CreateAsync(
+        CreateTrailRequest request, ITrailService service, CancellationToken cancellationToken)
     {
-        var trail = await service.CreateAsync(request, ct);
+        TrailDto trail = await service.CreateAsync(request, cancellationToken);
         return TypedResults.Created($"/api/trails/{trail.Id}", trail);
     }
 
-    private static async Task<Results<NoContent, NotFound>> Update(
-        Guid id, UpdateTrailRequest request, ITrailService service, CancellationToken ct)
+    private static async Task<Results<NoContent, NotFound>> UpdateAsync(
+        Guid id, UpdateTrailRequest request, ITrailService service, CancellationToken cancellationToken)
     {
         try
         {
-            await service.UpdateAsync(id, request, ct);
+            await service.UpdateAsync(id, request, cancellationToken);
             return TypedResults.NoContent();
         }
         catch (KeyNotFoundException)
@@ -70,10 +70,10 @@ public static class TrailEndpoints
         }
     }
 
-    private static async Task<NoContent> Delete(
-        Guid id, ITrailService service, CancellationToken ct)
+    private static async Task<NoContent> DeleteAsync(
+        Guid id, ITrailService service, CancellationToken cancellationToken)
     {
-        await service.DeleteAsync(id, ct);
+        await service.DeleteAsync(id, cancellationToken);
         return TypedResults.NoContent();
     }
 }

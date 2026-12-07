@@ -5,34 +5,40 @@ using Gaku.Domain.ValueObjects;
 
 namespace Gaku.Application.Services;
 
+/// <summary>Implements <see cref="ITrailService"/> on top of <see cref="ITrailRepository"/>.</summary>
 public class TrailService(ITrailRepository trailRepository, IUnitOfWork unitOfWork) : ITrailService
 {
+    /// <inheritdoc/>
     public async Task<TrailDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var trail = await trailRepository.GetByIdAsync(id, cancellationToken);
+        Trail? trail = await trailRepository.GetByIdAsync(id, cancellationToken);
         return trail is null ? null : ToDto(trail);
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<TrailSummaryDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var trails = await trailRepository.GetAllAsync(cancellationToken);
+        IReadOnlyList<Trail> trails = await trailRepository.GetAllAsync(cancellationToken);
         return trails.Select(ToSummaryDto).ToList();
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<TrailSummaryDto>> GetNearbyAsync(
         double latitude, double longitude, double radiusKm, CancellationToken cancellationToken = default)
     {
         var center = new Coordinates(latitude, longitude);
-        var trails = await trailRepository.GetNearbyAsync(center, radiusKm, cancellationToken);
+        IReadOnlyList<Trail> trails = await trailRepository.GetNearbyAsync(center, radiusKm, cancellationToken);
         return trails.Select(ToSummaryDto).ToList();
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<TrailSummaryDto>> SearchAsync(string query, CancellationToken cancellationToken = default)
     {
-        var trails = await trailRepository.SearchAsync(query, cancellationToken);
+        IReadOnlyList<Trail> trails = await trailRepository.SearchAsync(query, cancellationToken);
         return trails.Select(ToSummaryDto).ToList();
     }
 
+    /// <inheritdoc/>
     public async Task<TrailDto> CreateAsync(CreateTrailRequest request, CancellationToken cancellationToken = default)
     {
         var trail = Trail.Create(
@@ -47,7 +53,7 @@ public class TrailService(ITrailRepository trailRepository, IUnitOfWork unitOfWo
             request.Region,
             request.Type);
 
-        foreach (var tag in request.Tags ?? [])
+        foreach (string tag in request.Tags ?? [])
             trail.AddTag(tag);
 
         await trailRepository.AddAsync(trail, cancellationToken);
@@ -56,9 +62,10 @@ public class TrailService(ITrailRepository trailRepository, IUnitOfWork unitOfWo
         return ToDto(trail);
     }
 
+    /// <inheritdoc/>
     public async Task UpdateAsync(Guid id, UpdateTrailRequest request, CancellationToken cancellationToken = default)
     {
-        var trail = await trailRepository.GetByIdAsync(id, cancellationToken)
+        Trail trail = await trailRepository.GetByIdAsync(id, cancellationToken)
             ?? throw new KeyNotFoundException($"Trail '{id}' was not found.");
 
         trail.Update(request.Name, request.Description, request.Difficulty, request.DistanceKm, request.ElevationGainMeters);
@@ -66,6 +73,7 @@ public class TrailService(ITrailRepository trailRepository, IUnitOfWork unitOfWo
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         await trailRepository.DeleteAsync(id, cancellationToken);

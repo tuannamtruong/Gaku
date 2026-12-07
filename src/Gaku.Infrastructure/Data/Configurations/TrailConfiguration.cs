@@ -36,7 +36,6 @@ public class TrailConfiguration : IEntityTypeConfiguration<Trail>
         builder.Property(t => t.Tags)
             .HasColumnType("text[]");
 
-        // Map Coordinates value object to PostGIS geography columns using value converters.
         // The Point stores (longitude, latitude) per GeoJSON convention; X=lon, Y=lat.
         builder.Property(t => t.StartPoint)
             .HasConversion(

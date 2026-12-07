@@ -8,25 +8,25 @@ public static class MapEndpoints
 {
     public static IEndpointRouteBuilder MapMapEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/map").WithTags("Map");
+        RouteGroupBuilder group = app.MapGroup("/api/map").WithTags("Map");
 
-        group.MapGet("/info", GetMapInfo);
-        group.MapGet("/locations/search", SearchLocations);
+        group.MapGet("/info", GetMapInfoAsync);
+        group.MapGet("/locations/search", SearchLocationsAsync);
 
         return app;
     }
 
-    private static async Task<Ok<MapInfoDto>> GetMapInfo(
-        double lat, double lon, int zoom, IMapService service, CancellationToken ct)
+    private static async Task<Ok<MapInfoDto>> GetMapInfoAsync(
+        double lat, double lon, int zoom, IMapService service, CancellationToken cancellationToken)
     {
-        var info = await service.GetMapInfoAsync(lat, lon, zoom, ct);
+        MapInfoDto info = await service.GetMapInfoAsync(lat, lon, zoom, cancellationToken);
         return TypedResults.Ok(info);
     }
 
-    private static async Task<Ok<IReadOnlyList<LocationDto>>> SearchLocations(
-        string q, IMapService service, CancellationToken ct)
+    private static async Task<Ok<IReadOnlyList<LocationDto>>> SearchLocationsAsync(
+        string q, IMapService service, CancellationToken cancellationToken)
     {
-        var results = await service.SearchLocationsAsync(q, ct);
+        IReadOnlyList<LocationDto> results = await service.SearchLocationsAsync(q, cancellationToken);
         return TypedResults.Ok(results);
     }
 }

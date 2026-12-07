@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Xunit;
+using Gaku.Application.DTOs;
 using Gaku.Application.Services;
 using Gaku.Domain.Entities;
 using Gaku.Domain.Enums;
@@ -20,14 +21,14 @@ public class TrailServiceTests
     [Fact]
     public async Task GetByIdAsync_ExistingId_ReturnsMappedDto()
     {
-        var trail = CreateTrail();
+        Trail trail = CreateTrail();
         _repo.GetByIdAsync(trail.Id, Arg.Any<CancellationToken>()).Returns(trail);
 
-        var result = await _sut.GetByIdAsync(trail.Id);
+        TrailDto? result = await _sut.GetByIdAsync(trail.Id);
 
-        result.Should().NotBeNull();
-        result!.Name.Should().Be(trail.Name);
-        result.Country.Should().Be("Switzerland");
+        TrailDto dto = result.Should().BeAssignableTo<TrailDto>().Subject;
+        dto.Name.Should().Be(trail.Name);
+        dto.Country.Should().Be("Switzerland");
     }
 
     [Fact]
@@ -35,7 +36,7 @@ public class TrailServiceTests
     {
         _repo.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Trail?)null);
 
-        var result = await _sut.GetByIdAsync(Guid.NewGuid());
+        TrailDto? result = await _sut.GetByIdAsync(Guid.NewGuid());
 
         result.Should().BeNull();
     }
@@ -50,7 +51,7 @@ public class TrailServiceTests
             "Switzerland/France", "Alps", TrailType.OneWay,
             ["classic", "glacier"]);
 
-        var result = await _sut.CreateAsync(request);
+        TrailDto result = await _sut.CreateAsync(request);
 
         result.Name.Should().Be("Haute Route");
         result.Tags.Should().Contain("classic").And.Contain("glacier");

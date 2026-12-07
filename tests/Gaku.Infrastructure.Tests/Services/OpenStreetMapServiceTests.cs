@@ -15,13 +15,13 @@ namespace Gaku.Infrastructure.Tests.Services;
 public class OpenStreetMapServiceTests
 {
     [Fact]
-    public async Task GetMapInfoAsync_ReturnsTileUrlAndBounds()
+    public async Task GetMapInfoAsync_CenterAndZoom_ReturnsTileUrlAndBounds()
     {
         var factory = Substitute.For<IHttpClientFactory>();
         var sut = new OpenStreetMapService(factory, NullLogger<OpenStreetMapService>.Instance);
         var center = new Coordinates(46.8, 8.2);
 
-        var result = await sut.GetMapInfoAsync(center, 7);
+        MapInfo result = await sut.GetMapInfoAsync(center, 7);
 
         result.Center.Should().Be(center);
         result.Zoom.Should().Be(7);
@@ -31,7 +31,7 @@ public class OpenStreetMapServiceTests
     }
 
     [Fact]
-    public async Task SearchLocationsAsync_ParsesNominatimResponse()
+    public async Task SearchLocationsAsync_OneNominatimMatch_ReturnsParsedResult()
     {
         var nominatimJson = """
             [
@@ -59,7 +59,7 @@ public class OpenStreetMapServiceTests
 
         var sut = new OpenStreetMapService(factory, NullLogger<OpenStreetMapService>.Instance);
 
-        var results = await sut.SearchLocationsAsync("Chamonix");
+        IReadOnlyList<NominatimResult> results = await sut.SearchLocationsAsync("Chamonix");
 
         results.Should().HaveCount(1);
         results[0].DisplayName.Should().Contain("Chamonix");
@@ -69,7 +69,7 @@ public class OpenStreetMapServiceTests
     }
 
     [Fact]
-    public async Task SearchLocationsAsync_OnHttpError_ReturnsEmpty()
+    public async Task SearchLocationsAsync_HttpError_ReturnsEmpty()
     {
         var mockHttp = new MockHttpMessageHandler();
         mockHttp.When("*").Respond(System.Net.HttpStatusCode.InternalServerError);
@@ -80,18 +80,18 @@ public class OpenStreetMapServiceTests
 
         var sut = new OpenStreetMapService(factory, NullLogger<OpenStreetMapService>.Instance);
 
-        var results = await sut.SearchLocationsAsync("Broken");
+        IReadOnlyList<NominatimResult> results = await sut.SearchLocationsAsync("Broken");
 
         results.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetTrailsInBoundsAsync_UsesDotDecimalSeparator_UnderGermanLocale()
+    public async Task GetTrailsInBoundsAsync_GermanLocale_UsesDotDecimalSeparator()
     {
         string? capturedBody = null;
         var handler = new CapturingHttpHandler(req =>
         {
-            capturedBody = req.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+            capturedBody = req.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
             {
                 Content = new StringContent("""{"elements":[]}""", System.Text.Encoding.UTF8, "application/json")
@@ -105,7 +105,7 @@ public class OpenStreetMapServiceTests
         var sut = new OpenStreetMapService(factory, NullLogger<OpenStreetMapService>.Instance);
         var bounds = new BoundingBox(45.39375, 6.79375, 48.20625, 9.60625);
 
-        var originalCulture = CultureInfo.CurrentCulture;
+        CultureInfo originalCulture = CultureInfo.CurrentCulture;
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo("de-DE");
@@ -122,7 +122,7 @@ public class OpenStreetMapServiceTests
     }
 
     [Fact]
-    public async Task SearchLocationsAsync_ParsesBoundingBox_UnderGermanLocale()
+    public async Task SearchLocationsAsync_GermanLocale_ParsesBoundingBox()
     {
         var nominatimJson = """
             [{ "osm_id": 1, "lat": "45.9237", "lon": "6.8694", "boundingbox": ["45.90", "45.95", "6.85", "6.90"] }]
@@ -139,7 +139,7 @@ public class OpenStreetMapServiceTests
         var sut = new OpenStreetMapService(factory, NullLogger<OpenStreetMapService>.Instance);
 
         IReadOnlyList<NominatimResult> results;
-        var originalCulture = CultureInfo.CurrentCulture;
+        CultureInfo originalCulture = CultureInfo.CurrentCulture;
         try
         {
             CultureInfo.CurrentCulture = new CultureInfo("de-DE");
@@ -150,8 +150,8 @@ public class OpenStreetMapServiceTests
             CultureInfo.CurrentCulture = originalCulture;
         }
 
-        results[0].Bounds.Should().NotBeNull();
-        results[0].Bounds!.MinLatitude.Should().BeApproximately(45.90, 0.001, "\"45.90\" must not parse as 4590 under a comma-decimal locale");
+        results[0].Bounds.Should().NotBeNull().And.BeOfType<BoundingBox>()
+            .Which.MinLatitude.Should().BeApproximately(45.90, 0.001, "\"45.90\" must not parse as 4590 under a comma-decimal locale");
     }
 
     private sealed class CapturingHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> respond)

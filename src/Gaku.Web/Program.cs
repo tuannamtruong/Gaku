@@ -20,7 +20,7 @@ builder.Services.AddScoped<LeafletInterop>();
 if (builder.Configuration.GetValue<int?>("METRICS_PORT") is { } metricsPort)
     builder.Services.AddMetricServer(options => options.Port = (ushort)metricsPort);
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {

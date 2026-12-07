@@ -6,7 +6,7 @@
 
 <LeafletMap Latitude="@_lat" Longitude="@_lon" Zoom="@_zoom"
             Trails="@_mapInfo?.NearbyTrails"
-            OnMapMoved="OnMapMoved" />
+            OnMapMoved="OnMapMovedAsync" />
 
 @if (_loading)
 {
@@ -23,7 +23,7 @@
     protected override async Task OnInitializedAsync() =>
         await LoadMapInfoAsync();
 
-    private async Task OnMapMoved((double Lat, double Lon) pos)
+    private async Task OnMapMovedAsync((double Lat, double Lon) pos)
     {
         _lat = pos.Lat;
         _lon = pos.Lon;

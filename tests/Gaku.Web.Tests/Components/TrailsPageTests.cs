@@ -20,7 +20,7 @@ public class TrailsPageTests : TestContext
     }
 
     [Fact]
-    public async Task Trails_ShowsTrailsFromService()
+    public void Render_OneTrail_ShowsTrailCard()
     {
         _trailService.GetAllAsync(Arg.Any<CancellationToken>()).Returns([
             new TrailSummaryDto(
@@ -37,7 +37,7 @@ public class TrailsPageTests : TestContext
     }
 
     [Fact]
-    public async Task Trails_WhenEmpty_ShowsNoTrailsMessage()
+    public void Render_NoTrails_ShowsNoTrailsMessage()
     {
         _trailService.GetAllAsync(Arg.Any<CancellationToken>()).Returns([]);
 
