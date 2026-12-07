@@ -66,10 +66,7 @@ export function renderTrails(elementId, trails) {
             opacity: 0.8
         });
 
-        line.bindPopup(`
-            <strong>${trail.name}</strong><br/>
-            ${trail.surface ? `Surface: ${trail.surface}` : ''}
-        `);
+        line.bindPopup(() => buildTrailPopup(trail));
 
         instance.trailLayers.addLayer(line);
     }
@@ -108,3 +105,27 @@ function difficultyColor(difficulty) {
         default:            return '#3b82f6';
     }
 }
+
+/**
+ * Builds the popup content of a trail: its name and, when known, its surface.
+ *
+ * Name and surface come from OSM, which anyone can edit. 
+ * They must be inserted as text nodes instead of HTML, so markup in them cannot run.
+ * 
+ * @param {TrailData} trail - The trail the popup belongs to.
+ * @returns {HTMLElement} The popup content.
+ */
+function buildTrailPopup(trail) {
+    const container = document.createElement('div');
+
+    const name = document.createElement('strong');
+    name.textContent = trail.name || 'Unnamed path';
+    container.append(name);
+
+    if (trail.surface) {
+        container.append(document.createElement('br'), `Surface: ${trail.surface}`);
+    }
+
+    return container;
+}
+
