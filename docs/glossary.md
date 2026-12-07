@@ -8,6 +8,7 @@ The table follows the order in which the data is built, and each term comes afte
 
 | Term | Meaning | In code |
 | --- | --- | --- |
+| OSM extract | The OSM data of one area, cut out of the whole OSM database as a downloadable file, e.g. Geofabrik's `alps-latest.osm.pbf`. The OSM import job reads one extract per region. | `HikingPath.Region` (the extract's name, e.g. `alps`) |
 | Overpass node | An OSM element with an ID and a latitude/longitude. It carries no tags in our response (`out skel`). | `OverpassElement` with `Type == "node"` |
 | Overpass way | An OSM element with an ID, tags, and an ordered list of node IDs. It has no coordinates of its own. | `OverpassElement` with `Type == "way"` |
 | Point | One latitude/longitude pair, built from an Overpass node. | `Coordinates` |
