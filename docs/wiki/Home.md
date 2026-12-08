@@ -19,7 +19,6 @@ the quick start live in the [README](https://github.com/tuannamtruong/Gaku#readm
 | Deploy to the local cluster, or debug one | [Infrastructure — Local](Infrastructure-Local) |
 | Provision or tear down the AWS estate | [Infrastructure — AWS](Infrastructure-AWS) |
 | Run, debug, or extend the pipeline | [CICD Workflow](CICD-Workflow) |
-| Know what ships next | [CICD Roadmap](CICD-Roadmap) |
 
 ## 2. The shape of the system
 
