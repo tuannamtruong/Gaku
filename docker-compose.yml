@@ -65,6 +65,23 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       db-migrator: { condition: service_completed_successfully }
+  
+  # On-demand job; the `tools` profile keeps it out of a plain `docker compose up`.
+  # Run with `docker compose run --rm osm-regionctl [ARGS]`, ARGS as in osm-regionctl.sh's usage.
+  osm-regionctl:
+    image: gaku-osm-regionctl
+    build:
+      context: docker/osm-regionctl
+    profiles: [tools]
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      # Set OSM_EXTRACT_URL in the shell for each run; the script stops without it. 
+      OSM_EXTRACT_URL:
+      # OSM_REGION is optional
+      OSM_REGION:
+    depends_on:
+      postgres: { condition: service_healthy }
+      db-migrator: { condition: service_completed_successfully }
 
 volumes:
   postgres_data:

@@ -1,0 +1,2 @@
+# Shell, SQL and Lua run inside a Linux container: a CRLF from a Windows checkout breaks them.
+docker/osm-regionctl/** text eol=lf

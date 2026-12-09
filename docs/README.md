@@ -16,6 +16,7 @@ docs/
   logic/                          how one feature works inside
     README.md                     index of the folder
     hiking-path-data-flow.md      OSM extract to PostGIS to the map
+    osm-regionctl.md              files of the OSM import job and when each runs
     osm-integration.md            Nominatim and Overpass queries
   operations/                     how the system is deployed, run and watched
     infra-local.md                minikube

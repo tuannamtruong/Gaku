@@ -27,6 +27,13 @@ docker_build_migrator:
 	    -t gaku-migrator:$(IMAGE_TAG) -t gaku-migrator:latest \
 	    .
 
+# Not part of docker_build: the osm-regionctl image changes rarely and holds no .NET code.
+docker_build_osm_regionctl:
+	docker build $(_docker_build_args) \
+	    --network=host \
+	    -t gaku-osm-regionctl:$(IMAGE_TAG) -t gaku-osm-regionctl:latest \
+	    docker/osm-regionctl
+
 docker_build: docker_build_api docker_build_web docker_build_migrator
 
 docker_login:

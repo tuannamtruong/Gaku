@@ -5,7 +5,8 @@ namespace Gaku.Domain.Entities;
 
 /// <summary>
 /// One OSM way that hikers use: a <c>highway=path</c> or <c>highway=track</c> with a
-/// <c>sac_scale</c> tag, or a way tagged <c>route=hiking</c>.
+/// <c>sac_scale</c> tag, a way tagged <c>route=hiking</c>, or a <c>highway=*</c> way of a
+/// <c>route=hiking</c> relation.
 /// </summary>
 /// <remarks>The OSM import job writes these rows, region by region; the application only reads them.</remarks>
 public class HikingPath

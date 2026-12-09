@@ -10,7 +10,7 @@ namespace Gaku.Infrastructure.Migrations
         /// <inheritdoc />
         /// <remarks>
         /// EF Core cannot model a partitioned table, so this migration is SQL. The OSM import job
-        /// (docker/osm-import) loads each region into its own table, then attaches it as a partition of
+        /// (docker/osm-regionctl) loads each region into its own table, then attaches it as a partition of
         /// "HikingPath". Swapping or evicting a region is then a partition swap or drop, which frees its
         /// disk space at once, instead of a DELETE that leaves dead rows behind.
         /// </remarks>

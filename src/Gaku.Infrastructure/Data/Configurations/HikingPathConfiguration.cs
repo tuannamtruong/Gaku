@@ -13,7 +13,7 @@ namespace Gaku.Infrastructure.Data.Configurations;
 /// <remarks>
 /// The table is partitioned by region (one partition per import, swapped in whole), which EF Core cannot model.
 /// The migration <c>AddHikingPath</c> creates it with SQL, so the table is excluded from EF's own migrations.
-/// The column names are the ones osm2pgsql writes, see <c>docker/osm-import/hiking-path.lua</c>.
+/// The column names are the ones osm2pgsql writes, see <c>docker/osm-regionctl/hiking-path.lua</c>.
 /// </remarks>
 public class HikingPathConfiguration : IEntityTypeConfiguration<HikingPath>
 {
